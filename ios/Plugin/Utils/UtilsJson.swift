@@ -485,7 +485,7 @@ class UtilsJson {
             throw UtilsJsonError.encryptDictionaryToBase64(
                 message: "No passphrase stored")
         }
-        let passphrase = UtilsSecret.getPassphrase(account: account)
+        let passphrase = try UtilsSecret.getPassphrase(account: account)
         // Generate a constant salt
         let salt = Data(mSalt.utf8)
 
@@ -530,7 +530,7 @@ class UtilsJson {
             throw UtilsJsonError.decryptBase64ToDictionary(
                 message: "No passphrase stored")
         }
-        let passphrase = UtilsSecret.getPassphrase(account: account)
+        let passphrase = try UtilsSecret.getPassphrase(account: account)
         // Generate a constant salt
         let salt = Data(mSalt.utf8)
 
