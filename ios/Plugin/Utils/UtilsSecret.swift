@@ -10,6 +10,7 @@ import Foundation
 
 enum UtilsSecretError: Error {
     case prefixPassphrase(message: String)
+    case getPassphrase(message: String)
     case setPassphrase(message: String)
     case changePassphrase(message: String)
     case setEncryptionSecret(message: String)
@@ -26,11 +27,11 @@ class UtilsSecret {
 
     class func isPassphrase(account: String) throws -> Bool {
 
-        if !getPassphrase(account: account).isEmpty {
+        if try !getPassphrase(account: account).isEmpty {
             return true
         }
-        if !getPassphrase(account: oldAccount).isEmpty {
-            let passphrase = getPassphrase(account: oldAccount)
+        let passphrase = try getPassphrase(account: oldAccount)
+        if !passphrase.isEmpty {
             do {
                 try setPassphrase(account: account, passphrase: passphrase)
                 return true
@@ -43,14 +44,20 @@ class UtilsSecret {
 
     // MARK: - GetPassphrase
 
-    class func getPassphrase(account: String) -> String {
+    /// Returns the stored passphrase, or an empty string when none is stored.
+    class func getPassphrase(account: String) throws -> String {
         let kcw = KeychainWrapper()
-        if let password = try? kcw.getGenericPasswordFor(
-            account: account,
-            service: "unlockSecret") {
-            return password
+        do {
+            return try kcw.getGenericPasswordFor(
+                account: account,
+                service: "unlockSecret")
+        } catch let error as KeychainWrapperError {
+            if error.type == .itemNotFound {
+                return ""
+            }
+            let msg: String = "GetPassphrase command failed : \(error.message ?? "\(error.type)")"
+            throw UtilsSecretError.getPassphrase(message: msg)
         }
-        return ""
     }
 
     // MARK: - SetPassphrase
@@ -76,9 +83,9 @@ class UtilsSecret {
 
     // MARK: - ValidatePassphrase
 
-    class func validatePassphrase(account: String, passphrase: String) -> Bool {
+    class func validatePassphrase(account: String, passphrase: String) throws -> Bool {
         var ret: Bool = false
-        let currentPassphrase = getPassphrase(account: account)
+        let currentPassphrase = try getPassphrase(account: account)
         if passphrase == currentPassphrase {
             ret = true
         }
@@ -89,8 +96,8 @@ class UtilsSecret {
 
     class func changePassphrase(account: String, oldPassphrase: String,
                                 passphrase: String) throws -> Bool {
-        guard validatePassphrase(account: account,
-                                 passphrase: oldPassphrase) == true else { return false }
+        guard try validatePassphrase(account: account,
+                                     passphrase: oldPassphrase) == true else { return false }
         do {
             try setPassphrase(account: account, passphrase: passphrase)
             return true
@@ -116,7 +123,7 @@ class UtilsSecret {
             }
             // store encrypted passphrase
             let account = "\(prefix)_\(oldAccount)"
-            if !getPassphrase(account: account).isEmpty {
+            if try !getPassphrase(account: account).isEmpty {
                 let msg: String = "passphrase already stored in keychain"
                 throw UtilsSecretError.setEncryptionSecret(message: msg)
             }
@@ -191,8 +198,8 @@ class UtilsSecret {
                 let msg: String = "Encryption secret has not been set"
                 throw UtilsSecretError.changeEncryptionSecret(message: msg)
             }
-            guard validatePassphrase(account: account,
-                                     passphrase: oldPassphrase) == true else {
+            guard try validatePassphrase(account: account,
+                                         passphrase: oldPassphrase) == true else {
                 let msg: String = "Given oldpassphrase is wrong"
                 throw UtilsSecretError.changeEncryptionSecret(message: msg)
             }
@@ -252,9 +259,9 @@ class UtilsSecret {
             }
             // clear encrypted passphrase
             let account = "\(prefix)_\(oldAccount)"
-            if !getPassphrase(account: account).isEmpty {
-                try setPassphrase(account: account, passphrase: "")
-            }
+            try setPassphrase(account: account, passphrase: "")
+            // ALWAYS clear the entry without a prefix too, because isPassphrase() copies it back.
+            try setPassphrase(account: oldAccount, passphrase: "")
 
         } catch UtilsSecretError.setPassphrase(let message) {
             throw UtilsSecretError.clearEncryptionSecret(message: message)
@@ -276,7 +283,7 @@ class UtilsSecret {
         }
         // get encrypted passphrase
         let account = "\(prefix)_\(oldAccount)"
-        let storedPassPhrase = getPassphrase(account: account)
+        let storedPassPhrase = try getPassphrase(account: account)
         if storedPassPhrase.isEmpty {
             let msg: String = "no passphrase stored in keychain"
             throw UtilsSecretError.checkEncryptionSecret(message: msg)

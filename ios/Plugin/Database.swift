@@ -115,7 +115,7 @@ class Database {
                 let msg: String = "No Passphrase stored"
                 throw DatabaseError.open(message: msg)
             }
-            password = UtilsSecret.getPassphrase(account: account)
+            password = try UtilsSecret.getPassphrase(account: account)
         }
         if mode == "encryption" {
             if isEncryption {

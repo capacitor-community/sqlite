@@ -196,7 +196,7 @@ enum CapacitorSQLiteError: Error {
                         } catch let error {
                             retHandler.rResult(
                                 call: call,
-                                message: "ChangeEncryptionSecret: \(error.localizedDescription)")
+                                message: "ChangeEncryptionSecret: \(error)")
                         }
                     }
                 }
@@ -215,7 +215,7 @@ enum CapacitorSQLiteError: Error {
         } catch let error {
             retHandler.rResult(
                 call: call,
-                message: "ChangeEncryptionSecret: \(error.localizedDescription)")
+                message: "ChangeEncryptionSecret: \(error)")
         }
     }
     // swiftlint:enable no_space_in_method_call

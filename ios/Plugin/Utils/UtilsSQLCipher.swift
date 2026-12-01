@@ -121,12 +121,16 @@ class UtilsSQLCipher {
     class func openDBStoredPassword(dBPath: String, account: String)
     throws {
         do {
-            let password: String = UtilsSecret
+            let password: String = try UtilsSecret
                 .getPassphrase(account: account)
             let oDb: OpaquePointer? = try openOrCreateDatabase(
                 filename: dBPath, password: password, readonly: true)
             try close(oDB: oDb)
             return
+        } catch UtilsSecretError.getPassphrase(_) {
+            // A failed Keychain read counts as a failed open, so getDatabaseState() still tries the global secret.
+            throw UtilsSQLCipherError
+            .openDBStoredPassword(message: "Open")
         } catch UtilsSQLCipherError.openOrCreateDatabase(_) {
             throw UtilsSQLCipherError
             .openDBStoredPassword(message: "Open")
