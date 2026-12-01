@@ -43,10 +43,8 @@ This template is integrated with ESLint, Prettier, and SwiftLint. Using these to
 
 ## Publishing
 
-There is a `prepublishOnly` hook in `package.json` which prepares the plugin before publishing, so all you need to do is run:
+Releases are automated with [release-please](https://github.com/googleapis/release-please). Don't change the plugin version or the `CHANGELOG.md` file manually.
 
-```shell
-npm publish
-```
+Every commit on the `master` branch follows the [Conventional Commits](https://www.conventionalcommits.org/) format. From these commits, release-please opens a release pull request that updates the version and the `CHANGELOG.md` file. Merging this pull request creates the tag and the GitHub release and publishes the package on npm.
 
 > **Note**: The [`files`](https://docs.npmjs.com/cli/v7/configuring-npm/package-json#files) array in `package.json` specifies which files get published. If you rename files/directories or add files elsewhere, you may need to update it.

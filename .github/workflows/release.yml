@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+concurrency: ${{ github.workflow }}-${{ github.ref }}
+
+permissions:
+  contents: write
+  id-token: write # Required for npm OIDC trusted publishing
+  issues: write
+  pull-requests: write
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  release:
+    if: github.repository == 'capacitor-community/sqlite'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create release pull request or GitHub release
+        id: release-please
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ steps.release-please.outputs.release_created }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: ${{ steps.release-please.outputs.release_created }}
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Update npm for OIDC trusted publishing
+        if: ${{ steps.release-please.outputs.release_created }}
+        run: npm install -g npm@latest
+      - if: ${{ steps.release-please.outputs.release_created }}
+        run: npm ci
+      - name: Publish to npm
+        if: ${{ steps.release-please.outputs.release_created }}
+        run: npm publish
