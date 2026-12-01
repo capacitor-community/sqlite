@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [8.1.2](https://github.com/capacitor-community/sqlite/compare/v8.1.1...v8.1.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* allow a single quote in the passphrase on iOS and Electron ([#708](https://github.com/capacitor-community/sqlite/issues/708)) ([7094f6c](https://github.com/capacitor-community/sqlite/commit/7094f6c715de60c5a4296e188fd85b8032e1b169))
+* **android:** handle nested values and blobs in executeSet ([#709](https://github.com/capacitor-community/sqlite/issues/709)) ([535ec1e](https://github.com/capacitor-community/sqlite/commit/535ec1e8a43c514d8263c687b03499d4aaa21749))
+* **android:** handle transactions correctly on failed calls, upgrades and close ([#705](https://github.com/capacitor-community/sqlite/issues/705)) ([ce6e631](https://github.com/capacitor-community/sqlite/commit/ce6e63153bd61537a657987fe7ad92fa30a191d1))
+* **electron:** export the CapacitorSQLite class from the bundle ([#706](https://github.com/capacitor-community/sqlite/issues/706)) ([02e1810](https://github.com/capacitor-community/sqlite/commit/02e18107d0161f82e559da4986318a74ca148c63))
+* handle nested parentheses in exportToJson ([#712](https://github.com/capacitor-community/sqlite/issues/712)) ([d374458](https://github.com/capacitor-community/sqlite/commit/d37445853096ccf4252629d866c20d24ce3e1c48))
+* **ios:** report a failed Keychain read as an error ([#719](https://github.com/capacitor-community/sqlite/issues/719)) ([a4d21d9](https://github.com/capacitor-community/sqlite/commit/a4d21d919e629b566e38450ec0c2a832a8369032))
+
 ## [8.1.1](https://github.com/capacitor-community/sqlite/compare/v8.1.0...v8.1.1) (2026-08-06)
 
 
