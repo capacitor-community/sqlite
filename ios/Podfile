@@ -11,14 +11,14 @@ end
 
 target 'Plugin' do
   capacitor_pods
-  pod 'SQLCipher', '~>4.5.6'
-  pod 'ZIPFoundation', '~> 0.9.18'
+  pod 'SQLCipher', '~> 4.10'
+  pod 'ZIPFoundation', '~> 0.9.19'
 end
 
 target 'PluginTests' do
   capacitor_pods
-  pod 'SQLCipher', '~>4.5.6'
-  pod 'ZIPFoundation', '~> 0.9.18'
+  pod 'SQLCipher', '~> 4.10'
+  pod 'ZIPFoundation', '~> 0.9.19'
 end
 
 post_install do |installer|
