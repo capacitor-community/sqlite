@@ -2,35 +2,17 @@
 <h2 align="center">Minified builds on Android</h2>
 <p align="center"><strong><code>@capacitor-community/sqlite</code></strong></p>
 
-You may want to enable minification for your Android production builds. This is possible by default in Capacitor, but requires some modifications to work with SQLite.
+Capacitor 9 apps minify the Android release build by default. The plugin works with minified builds and you do not need to add your own rules.
 
-In general, you can enable minification for your release build type by modifying your gradle file.
+The plugin ships the rules it needs in its `proguard-rules.pro` file, and SQLCipher ships its own rules. Both are applied to your app automatically.
 
-```gradle
-android {
-  // …
-  buildTypes {
-    release {
-      minifyEnabled true // <- enable it here
-      shrinkResources true // <- optional
-      proguardFiles getDefaultProguardFile('proguard-android.txt'), 
-      'proguard-rules.pro' // <- configuration file
-    }
-  }
-}
-```
-
-Now you need to modify the proguard configuration file. You will find your proguard file here: `android/app/proguard-rules.pro`. This will configure how Gradle compiles your application. Proguard files act like a CLI append, you just put flags in there.
+If you added the following rules to `android/app/proguard-rules.pro` for an older version of the plugin, you can remove them. The `net.sqlcipher` package no longer exists.
 
 ```pro
 -keep class net.sqlcipher.** { *; }
 -keepclassmembers class net.sqlcipher.** { *; }
 ```
 
-This will exclude minification of all SQLCipher classes and class-members so Capacitor Community SQLite does not error on minified function names.
-
 Read more about that topic here:
 
-- https://github.com/ionic-team/capacitor/issues/739
-- https://capacitorjs.com/docs/android/troubleshooting#using-proguard
-- https://medium.com/@jonfinerty/beginner-to-proguard-b3327ff3a831
+- https://capacitorjs.com/docs/android/troubleshooting
