@@ -13,7 +13,7 @@ Pod::Spec.new do |s|
   s.source_files = 'ios/Plugin/**/*.{swift,h,m,c,cc,mm,cpp}'
   s.ios.deployment_target = '16.0'
   s.dependency 'Capacitor'
-  s.dependency 'SQLCipher'
-  s.dependency 'ZIPFoundation'
+  s.dependency 'SQLCipher', '~> 4.10'
+  s.dependency 'ZIPFoundation', '~> 0.9.19'
   s.swift_version = '5.1'
 end
