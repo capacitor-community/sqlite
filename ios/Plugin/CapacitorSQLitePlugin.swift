@@ -1672,6 +1672,7 @@ public class CapacitorSQLitePlugin: CAPPlugin, CAPBridgedPlugin {
         if let iosDatabaseLocation = configPlugin.getString("iosDatabaseLocation") {
             config.iosDatabaseLocation = iosDatabaseLocation
         }
+        config.iosExcludeFromBackup = configPlugin.getBoolean("iosExcludeFromBackup", false)
         let isEncryption = configPlugin.getBoolean("iosIsEncryption", false)
         if !isEncryption {
             config.iosIsEncryption = 0
