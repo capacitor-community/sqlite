@@ -86,6 +86,8 @@ enum CapacitorSQLiteError: Error {
             // create the databaseLocation directory
             do {
                 try UtilsFile.createDatabaseLocation(location: dbLocation)
+                UtilsFile.setExcludeFromBackup(location: dbLocation,
+                                               isExcluded: config.iosExcludeFromBackup)
                 isInit = true
             } catch UtilsFileError.createDatabaseLocationFailed(let message) {
                 initMessage =  message

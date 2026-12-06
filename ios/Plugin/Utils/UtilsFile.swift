@@ -46,9 +46,6 @@ class UtilsFile {
                 // create the directory
                 try FileManager.default
                     .createDirectory(at: dirUrl, withIntermediateDirectories: true)
-                // exclude the directory from iCloud Backup
-                try UtilsFile.setExcludeFromiCloudBackup(&dirUrl,
-                                                         isExcluded: true)
                 // move all existing dbs from "Documents" to location folder
                 if location.prefix(9) != "Documents" &&
                     location.prefix(7) != "default" {
@@ -618,6 +615,16 @@ class UtilsFile {
             print("Error: \(error)")
             throw UtilsFileError.renameFileFailed
         }
+    }
+
+    /// Sets whether backups skip the database folder.
+    /// Runs on every start, so a folder that an older version excluded follows the config.
+    class func setExcludeFromBackup(location: String, isExcluded: Bool) {
+        // A top-level folder such as `Library` also holds other data of the app.
+        let isSubfolder = location.split(separator: "/", maxSplits: 1).count > 1
+        guard isSubfolder, var dirUrl = try? UtilsFile.getFolderURL(folderPath: location) else { return }
+        // A failure must not stop the plugin. The next start sets the value again.
+        try? UtilsFile.setExcludeFromiCloudBackup(&dirUrl, isExcluded: isExcluded)
     }
 
     class func setExcludeFromiCloudBackup(_ fileOrDirectoryURL: inout URL, isExcluded: Bool) throws {
