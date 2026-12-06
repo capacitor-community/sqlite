@@ -64,6 +64,7 @@ const config: CapacitorConfig = {
   plugins: {
     CapacitorSQLite: {
       iosDatabaseLocation: 'Library/CapacitorDatabase',
+      iosExcludeFromBackup: false,
       iosIsEncryption: true,
       iosKeychainPrefix: 'angular-sqlite-app-starter',
       iosBiometric: {

@@ -36,7 +36,9 @@ The plugin add a suffix "SQLite" and an extension ".db" to the database name giv
 
 - **in the Documents folder of YOUR_APPLICATION**
 - **or in the folder specified by the capacitor.config.ts file of YOUR_APPLICATION since 3.3.3-2**
-  In that case the databases will not be not visible to iTunes and not backed up to iCloud.
+  With a folder inside `Library`, the databases are not visible to iTunes.
+  Set `iosExcludeFromBackup` to `true` to exclude the folder from iCloud and computer backups. The default is `false`. The option only applies to a subfolder such as `Library/CapacitorDatabase`.
+  Up to version 8 the plugin always excluded such a folder from backups.
   ```ts
   const config: CapacitorConfig = {
     appId: 'io.ionic.starter',
