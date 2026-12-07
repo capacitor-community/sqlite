@@ -16,6 +16,10 @@ This plugin now supports **Capacitor 9**. The minimum Android SDK version is **2
 
 The plugin no longer excludes the folder set with `iosDatabaseLocation` from iCloud and computer backups. To keep the databases out of backups, set `iosExcludeFromBackup` to `true` in the plugin configuration. The option only applies to a subfolder such as `Library/CapacitorDatabase`.
 
+### iOS encryption secret
+
+On iOS, the methods that read the encryption secret now reject while the Keychain cannot be read, for example when the device is locked. Before, `isSecretStored` returned `false` in this state.
+
 ### CocoaPods dependencies
 
 With CocoaPods the plugin now requires SQLCipher 4.10 or newer and ZIPFoundation 0.9.19 or newer. Run `pod update SQLCipher ZIPFoundation` if your `Podfile.lock` has older versions.
