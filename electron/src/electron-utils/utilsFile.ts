@@ -554,24 +554,15 @@ export class UtilsFile {
       fileStream.on('finish', resolve);
     });
   }
-  public readFileAsPromise(path: string, options: { start: number; end: number }): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const fileStream = this.NodeFs.createReadStream(path, options);
-
-      const chunks: any[] = [];
-      fileStream.on('data', (data: any) => {
-        chunks.push(data);
-      });
-
-      fileStream.on('close', () => {
-        resolve(chunks.toString());
-      });
-
-      fileStream.on('error', (err: any) => {
-        const msg = err.message ? err.message : err;
-        reject(msg);
-      });
-    });
+  public readFileStart(filePath: string, { length }: { length: number }): string {
+    const fileDescriptor = this.NodeFs.openSync(filePath, 'r');
+    try {
+      const buffer = Buffer.alloc(length);
+      const bytesRead = this.NodeFs.readSync(fileDescriptor, buffer, 0, length, 0);
+      return buffer.toString('utf8', 0, bytesRead);
+    } finally {
+      this.NodeFs.closeSync(fileDescriptor);
+    }
   }
 
   /**

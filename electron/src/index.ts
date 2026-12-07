@@ -866,7 +866,7 @@ export class CapacitorSQLite implements CapacitorSQLitePlugin {
         throw new Error(`setEncryptionSecret: passphrase already in store`);
       }
       await this.closeAllConnections();
-      this.secretUtil.setEncryptSecret(passphrase);
+      await this.secretUtil.setEncryptSecret(passphrase);
       return;
     } catch (err) {
       throw new Error(`setEncryptionSecret: ${err}`);
@@ -892,7 +892,7 @@ export class CapacitorSQLite implements CapacitorSQLitePlugin {
     }
     try {
       await this.closeAllConnections();
-      this.secretUtil.changeEncryptSecret(oldpassphrase, passphrase);
+      await this.secretUtil.changeEncryptSecret({ oldPassphrase: oldpassphrase, passphrase });
       return;
     } catch (err) {
       throw new Error(`changetEncryptionSecret: ${err}`);
@@ -903,9 +903,6 @@ export class CapacitorSQLite implements CapacitorSQLitePlugin {
     const isEncrypt = this.fileUtil.getIsEncryption();
     if (!isEncrypt) {
       throw new Error(`clearEncryptionSecret: Not available electronIsEncryption = false in capacitor.config.ts`);
-    }
-    if (this.globalUtil == null) {
-      throw new Error(`clearEncryptionSecret: No available globalUtil`);
     }
     try {
       await this.closeAllConnections();
