@@ -7,6 +7,7 @@ export class UtilsSecret {
   private globalUtil: GlobalSQLite = new GlobalSQLite();
   private sqliteUtil: UtilsSQLite = new UtilsSQLite();
   private fileUtil: UtilsFile = new UtilsFile();
+  /** ALWAYS write with setSync(). getSync() never returns while a set() is still writing. */
   private storage = require('electron-json-storage');
 
   public isPassphraseValid(passphrase: string): boolean {
@@ -22,51 +23,46 @@ export class UtilsSecret {
     if (secret.length <= 0) return false;
     return true;
   }
-  public setEncryptSecret(passphrase: string): void {
-    try {
-      let oldpassphrase = this.getPassphrase();
-      if (oldpassphrase.length > 0) {
-        throw new Error(`setEncryptSecret: passphrase already stored`);
-      } else {
-        oldpassphrase = this.globalUtil != null ? this.globalUtil.secret : '';
-        if (oldpassphrase.length <= 0) {
-          throw new Error(`setEncryptSecret: globalUtil is null`);
-        }
-        // check if some databases were encrypted with the initial secret 'sqlite secret'
-        this.changeDatabaseSecret(oldpassphrase, passphrase).then(() => {
-          this.storage.set('userData', { passphrase: passphrase }, function (error: any) {
-            if (error) throw new Error(`setEncryptSecret: ${error.message}`);
-          });
-          return;
-        });
-      }
-    } catch (err) {
-      throw new Error(`setEncryptSecret: ${err}`);
-    }
+  public async setEncryptSecret(passphrase: string): Promise<void> {
+    // A database that was encrypted before a passphrase was stored uses the built-in secret.
+    await this.changeEncryptSecret({ oldPassphrase: this.globalUtil.secret, passphrase });
   }
-  public changeEncryptSecret(oldpassphrase: string, passphrase: string): void {
+  /**
+   * NEVER wait for I/O in here. Another plugin call could then open a database with the old passphrase.
+   */
+  public async changeEncryptSecret({
+    oldPassphrase,
+    passphrase,
+  }: {
+    oldPassphrase: string;
+    passphrase: string;
+  }): Promise<void> {
+    const changedFilePaths: string[] = [];
     try {
-      // check if some databases were encrypted with the oldpassphrase
-      this.changeDatabaseSecret(oldpassphrase, passphrase).then(() => {
-        this.setPassphrase(passphrase);
-      });
+      for (const fileName of await this.getEncryptedDatabaseFileNames()) {
+        const filePath = this.fileUtil.getFilePath(fileName);
+        // A database can already have the new passphrase, because clearEncryptSecret() does not decrypt it.
+        if (this.sqliteUtil.isDBEncryptedWith(filePath, { passphrase })) {
+          continue;
+        }
+        if (!this.sqliteUtil.isDBEncryptedWith(filePath, { passphrase: oldPassphrase })) {
+          throw new Error(`${fileName} is encrypted with another passphrase`);
+        }
+        this.sqliteUtil.changePassword(filePath, oldPassphrase, passphrase);
+        changedFilePaths.push(filePath);
+      }
+      this.setPassphrase(passphrase);
     } catch (err) {
+      for (const filePath of changedFilePaths) {
+        this.sqliteUtil.changePassword(filePath, passphrase, oldPassphrase);
+      }
       throw new Error(`changeEncryptSecret: ${err}`);
     }
   }
   public clearEncryptSecret(): void {
-    try {
-      let oldpassphrase = this.getPassphrase();
-      if (oldpassphrase.length <= 0) {
-        oldpassphrase = this.globalUtil.secret;
-      }
-      // check if some databases were encrypted with the oldpassphrase
-      this.changeDatabaseSecret(oldpassphrase, '').then(() => {
-        this.removePassphrase();
-      });
-    } catch (err) {
-      throw new Error(`clearEncryptSecret: ${err}`);
-    }
+    const data = this.storage.getSync('userData');
+    delete data.passphrase;
+    this.storage.setSync('userData', data);
   }
   public checkEncryptSecret(passphrase: string): boolean {
     const storedPassphrase = this.getPassphrase();
@@ -79,23 +75,14 @@ export class UtilsSecret {
       return false;
     }
   }
-  private async changeDatabaseSecret(oldpassphrase: string, newpassphrase: string): Promise<void> {
-    try {
-      // get the database folder
-      const pathDatabase = this.fileUtil.getDatabasesPath();
-      // get the list of databases
-      const files: string[] = await this.fileUtil.getFileList(pathDatabase);
-      files.forEach(async (dbName) => {
-        const filePath = this.fileUtil.getFilePath(dbName);
-        const isEncrypt: boolean = await this.sqliteUtil.isDBEncrypted(filePath);
-        if (isEncrypt) {
-          this.sqliteUtil.changePassword(filePath, oldpassphrase, newpassphrase);
-        }
-      });
-      return;
-    } catch (err) {
-      throw new Error(`changeDatabaseSecret: ${err}`);
-    }
+  private async getEncryptedDatabaseFileNames(): Promise<string[]> {
+    const fileNames = await this.fileUtil.getFileList(this.fileUtil.getDatabasesPath());
+    return fileNames.filter(
+      (fileName) =>
+        // getFileList() also returns zip files.
+        this.fileUtil.getExtName(fileName) === '.db' &&
+        this.sqliteUtil.isDBEncrypted(this.fileUtil.getFilePath(fileName)),
+    );
   }
   public getPassphrase(): string {
     const data = this.storage.getSync('userData');
@@ -107,18 +94,9 @@ export class UtilsSecret {
       return '';
     }
   }
-  public setPassphrase(passphrase: string): void {
+  private setPassphrase(passphrase: string): void {
     const data = this.storage.getSync('userData');
     data.passphrase = passphrase;
-    this.storage.set('userData', data, function (error: any) {
-      if (error) throw new Error(`setPassphrase: ${error.message}`);
-    });
-  }
-  public removePassphrase(): void {
-    const data = this.storage.getSync('userData');
-    delete data.passphrase;
-    this.storage.set('userData', data, function (error: any) {
-      if (error) throw new Error(`removePassphrase: ${error.message}`);
-    });
+    this.storage.setSync('userData', data);
   }
 }

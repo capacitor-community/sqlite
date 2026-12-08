@@ -1010,7 +1010,7 @@ export class UtilsSQLite {
       const isExists: boolean = this.fileUtil.isFileExists(dbName);
       if (isExists) {
         const filePath = this.fileUtil.getFilePath(dbName);
-        return await this.isDBEncrypted(filePath);
+        return this.isDBEncrypted(filePath);
       } else {
         throw new Error(`${msg}: Database ${dbName} does not exist`);
       }
@@ -1019,16 +1019,28 @@ export class UtilsSQLite {
       throw new Error(`${msg} ${errmsg}`);
     }
   }
-  public async isDBEncrypted(filePath: string): Promise<boolean> {
+  public isDBEncrypted(filePath: string): boolean {
     try {
-      const retStr = await this.fileUtil.readFileAsPromise(filePath, {
-        start: 0,
-        end: 12,
-      });
+      const retStr = this.fileUtil.readFileStart(filePath, { length: 13 });
       if (retStr === 'SQLite format') return false;
       else return true;
     } catch (error) {
       return true;
+    }
+  }
+  /**
+   * Returns whether the database opens with the passphrase. An empty file opens with every passphrase.
+   */
+  public isDBEncryptedWith(filePath: string, { passphrase }: { passphrase: string }): boolean {
+    const mDB = new this.BCSQLite3(filePath, { readonly: true, fileMustExist: true });
+    try {
+      this.setCipherPragma(mDB, passphrase);
+      this.getVersion(mDB);
+      return true;
+    } catch (err) {
+      return false;
+    } finally {
+      this.closeDB(mDB);
     }
   }
   /**

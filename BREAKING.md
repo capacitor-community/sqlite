@@ -19,3 +19,11 @@ The plugin no longer excludes the folder set with `iosDatabaseLocation` from iCl
 ### CocoaPods dependencies
 
 With CocoaPods the plugin now requires SQLCipher 4.10 or newer and ZIPFoundation 0.9.19 or newer. Run `pod update SQLCipher ZIPFoundation` if your `Podfile.lock` has older versions.
+
+### Electron encryption secret
+
+On Electron, `setEncryptionSecret` and `changeEncryptionSecret` now resolve when the encrypted databases in the database folder use the new passphrase and the passphrase is saved. They reject when a database in this folder is encrypted with another passphrase, and the saved passphrase then stays as it was. Before, they resolved in both cases.
+
+`clearEncryptionSecret` now only removes the saved passphrase, as on Android and iOS. It no longer decrypts the databases. They keep their passphrase, so call `setEncryptionSecret` with the same passphrase to open them again.
+
+The plugin now requires `electron-json-storage` 4.6.0 or newer.
