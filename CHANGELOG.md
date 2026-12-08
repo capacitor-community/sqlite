@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [9.0.0](https://github.com/capacitor-community/sqlite/compare/v8.1.1...v9.0.0) (2026-12-08)
+
+
+### ⚠ BREAKING CHANGES
+
+* **electron:** On Electron, `setEncryptionSecret` and `changeEncryptionSecret` now reject when a database in the database folder is encrypted with another passphrase. `clearEncryptionSecret` no longer decrypts the databases. The plugin now requires `electron-json-storage` 4.6.0 or newer.
+* **ios:** With CocoaPods the plugin now requires SQLCipher 4.10 or newer and ZIPFoundation 0.9.19 or newer. Run `pod update SQLCipher ZIPFoundation` if your `Podfile.lock` has older versions.
+* **ios:** The plugin no longer excludes the folder of `iosDatabaseLocation` from backups by default. Set `iosExcludeFromBackup` to `true` to keep the databases out of backups.
+* update to Capacitor 9 ([#722](https://github.com/capacitor-community/sqlite/issues/722))
+
+### Features
+
+* **ios:** add the `iosExcludeFromBackup` config option ([#723](https://github.com/capacitor-community/sqlite/issues/723)) ([d1b83e3](https://github.com/capacitor-community/sqlite/commit/d1b83e3148cc1829ab1f76d0bbd01f19c7980df9))
+* update to Capacitor 9 ([#722](https://github.com/capacitor-community/sqlite/issues/722)) ([0bf6d3d](https://github.com/capacitor-community/sqlite/commit/0bf6d3d7ae4526ba2cb061e782a10c3db12ba628))
+
+
+### Bug Fixes
+
+* allow a single quote in the passphrase on iOS and Electron ([#708](https://github.com/capacitor-community/sqlite/issues/708)) ([7094f6c](https://github.com/capacitor-community/sqlite/commit/7094f6c715de60c5a4296e188fd85b8032e1b169))
+* **android:** handle nested values and blobs in executeSet ([#709](https://github.com/capacitor-community/sqlite/issues/709)) ([535ec1e](https://github.com/capacitor-community/sqlite/commit/535ec1e8a43c514d8263c687b03499d4aaa21749))
+* **android:** handle transactions correctly on failed calls, upgrades and close ([#705](https://github.com/capacitor-community/sqlite/issues/705)) ([ce6e631](https://github.com/capacitor-community/sqlite/commit/ce6e63153bd61537a657987fe7ad92fa30a191d1))
+* **electron:** export the CapacitorSQLite class from the bundle ([#706](https://github.com/capacitor-community/sqlite/issues/706)) ([02e1810](https://github.com/capacitor-community/sqlite/commit/02e18107d0161f82e559da4986318a74ca148c63))
+* **electron:** wait for the secret change and report its errors ([#725](https://github.com/capacitor-community/sqlite/issues/725)) ([4a0f97e](https://github.com/capacitor-community/sqlite/commit/4a0f97e7a30ccaf32accf67e05b67b3d0e3ed5d4))
+* handle nested parentheses in exportToJson ([#712](https://github.com/capacitor-community/sqlite/issues/712)) ([d374458](https://github.com/capacitor-community/sqlite/commit/d37445853096ccf4252629d866c20d24ce3e1c48))
+* **ios:** report a failed Keychain read as an error ([#719](https://github.com/capacitor-community/sqlite/issues/719)) ([a4d21d9](https://github.com/capacitor-community/sqlite/commit/a4d21d919e629b566e38450ec0c2a832a8369032))
+* **ios:** set version ranges for SQLCipher and ZIPFoundation ([#724](https://github.com/capacitor-community/sqlite/issues/724)) ([a1c8b2e](https://github.com/capacitor-community/sqlite/commit/a1c8b2ea06c5da10883f049e1a7e134143d408ea))
+
 ## [8.1.1](https://github.com/capacitor-community/sqlite/compare/v8.1.0...v8.1.1) (2026-08-06)
 
 
