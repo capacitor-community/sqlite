@@ -22,7 +22,7 @@ On iOS, the methods that read the encryption secret now reject while the Keychai
 
 ### CocoaPods
 
-The plugin no longer supports CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
+The plugin no longer supports CocoaPods. Your app must use Swift Package Manager. In an app that still uses CocoaPods, `npx cap sync ios` fails because the plugin has no podspec. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm#using-spm-in-an-existing-capacitor-project) for how to migrate.
 
 ### Electron encryption secret
 

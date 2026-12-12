@@ -216,8 +216,7 @@ npm install --save-dev electron-builder@24.6.4
   
 ## IOS Quirks
 
-- The plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
-- No further steps are needed.
+- The plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm#using-spm-in-an-existing-capacitor-project) for how to migrate.
 
 
 ## Supported Methods by Platform
