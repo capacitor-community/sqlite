@@ -194,7 +194,7 @@ Note that in general in SQLite this is not recommended, since it makes your quer
 
 ## Defining your own secret and newsecret keys (encryption only)
 
-- in IOS, go to the Pod/Development Pods/capacitor-sqlite/GlobalSQLite.swift file
+- in iOS, go to the `ios/Sources/CapacitorSQLitePlugin/GlobalSQLite.swift` file of the plugin package
 
 - in Android, go to capacitor-sqlite/java/com.jeep.plugin.capacitor/cdssUtils/GlobalSQLite.java
   and update the default values before building your app.
