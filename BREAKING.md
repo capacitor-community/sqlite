@@ -20,9 +20,9 @@ The plugin no longer excludes the folder set with `iosDatabaseLocation` from iCl
 
 On iOS, the methods that read the encryption secret now reject while the Keychain cannot be read, for example when the device is locked. Before, `isSecretStored` returned `false` in this state.
 
-### CocoaPods dependencies
+### CocoaPods
 
-With CocoaPods the plugin now requires SQLCipher 4.10 or newer and ZIPFoundation 0.9.19 or newer. Run `pod update SQLCipher ZIPFoundation` if your `Podfile.lock` has older versions.
+The plugin no longer supports CocoaPods. Your app must use Swift Package Manager. In an app that still uses CocoaPods, `npx cap sync ios` fails because the plugin has no podspec. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm#using-spm-in-an-existing-capacitor-project) for how to migrate.
 
 ### Electron encryption secret
 

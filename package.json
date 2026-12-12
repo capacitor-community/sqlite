@@ -15,7 +15,6 @@
     "ios/Sources",
     "ios/Tests",
     "electron/",
-    "CapacitorCommunitySqlite.podspec",
     "Package.swift"
   ],
   "author": "Robin Genz <mail@robingenz.dev>",
