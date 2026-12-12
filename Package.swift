@@ -22,10 +22,10 @@ let package = Package(
                 .product(name: "SQLCipher", package: "SQLCipher.swift"),
                 .product(name: "ZIPFoundation", package: "ZIPFoundation")
             ],
-            path: "ios/Plugin"),
+            path: "ios/Sources/CapacitorSQLitePlugin"),
         .testTarget(
             name: "CapacitorSQLitePluginTests",
             dependencies: ["CapacitorSQLitePlugin"],
-            path: "ios/PluginTests")
+            path: "ios/Tests/CapacitorSQLitePluginTests")
     ]
 )
