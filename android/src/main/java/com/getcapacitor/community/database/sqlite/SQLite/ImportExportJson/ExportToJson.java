@@ -291,6 +291,39 @@ public class ExportToJson {
     }
 
     /**
+     * Removes the SQL comments, which SQLite keeps in sqlite_master.
+     * Comment markers inside quoted strings and identifiers are left as they are.
+     */
+    private String removeComments(String sqlStmt) {
+        StringBuilder resStmt = new StringBuilder();
+        char closingQuote = 0;
+        int i = 0;
+        while (i < sqlStmt.length()) {
+            char c = sqlStmt.charAt(i);
+            if (closingQuote != 0) {
+                if (c == closingQuote) closingQuote = 0;
+            } else if (c == '\'' || c == '"' || c == '`') {
+                closingQuote = c;
+            } else if (c == '[') {
+                closingQuote = ']';
+            } else if (sqlStmt.startsWith("--", i)) {
+                int end = sqlStmt.indexOf('\n', i);
+                i = end == -1 ? sqlStmt.length() : end;
+                continue;
+            } else if (sqlStmt.startsWith("/*", i)) {
+                int end = sqlStmt.indexOf("*/", i + 2);
+                i = end == -1 ? sqlStmt.length() : end + 2;
+                // a comment separates words like a space does
+                resStmt.append(' ');
+                continue;
+            }
+            resStmt.append(c);
+            i++;
+        }
+        return resStmt.toString();
+    }
+
+    /**
      * Get Schema
      * @param sqlStmt SQLite statement
      * @return ArrayList<JsonColumn>
@@ -298,6 +331,7 @@ public class ExportToJson {
     ArrayList<JsonColumn> getSchema(String sqlStmt) throws Exception {
         String msg = "GetSchema: ";
         ArrayList<JsonColumn> schema = new ArrayList<>();
+        sqlStmt = removeComments(sqlStmt);
         // get the sqlStmt between the parenthesis sqlStmt
         sqlStmt = sqlStmt.substring(sqlStmt.indexOf("(") + 1, sqlStmt.lastIndexOf(")"));
         // check if there is other parenthesis and replace the ',' by '§'
